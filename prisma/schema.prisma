@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String    @id @default(uuid()) // Unique identifier for the user
+  clerkUserId String    @unique
+  email       String    @unique
+  name        String
+  imageUrl    String? // Optional field for user's profile picture URL
+  articles    Article[]
+  comments    Comment[]
+  likes       Like[]
+}
+
+model Article {
+  id            String    @id @default(uuid()) // Unique identifier for the article
+  title         String
+  content       String
+  category      String
+  featuredImage String
+  author        User      @relation(fields: [authorId], references: [id]) // Relation to the User model
+  authorId      String
+  comments      Comment[]
+  likes         Like[]
+  createdAt     DateTime  @default(now())
+}
+
+
+model Comment {
+  id     String @id @default(uuid()) // Unique identifier for the like
+  body   String
+  author User   @relation(fields: [authorId], references: [id]) // Relation to the User model
+  authorId  String
+  article   Article  @relation(fields: [articleId], references: [id]) // Relation to the Article model
+  articleId String
+  createdAt DateTime @default(now())
+}
+
+
+model Like {
+  id     String @id @default(uuid()) // Unique identifier for the like
+  user   User   @relation(fields: [userId], references: [id]) // Relation to the User model
+  userId  String
+  article   Article  @relation(fields: [articleId], references: [id]) // Relation to the Article model
+  articleId String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, articleId]) // Ensure a user can like an article only once
+}
